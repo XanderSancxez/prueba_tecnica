@@ -1,0 +1,17 @@
+﻿recurso,motivo_rechazo,cantidad
+asignaturas,duplicado_pk_id_asignatura,96
+calificaciones,fk_id_matricula_inexistente,1137
+calificaciones,nota_final_fuera_de_rango_0_5,83
+calificaciones,duplicado_pk_id_matricula,27
+calificaciones,fk_id_matricula_inexistente; nota_final_fuera_de_rango_0_5,6
+docentes,duplicado_pk_id_docente,60
+estudiantes,fk_id_programa_inexistente,45
+estudiantes,duplicado_pk_id_estudiante,17
+matriculas,fk_periodo_inexistente,675
+matriculas,duplicado_pk_id_matricula,554
+matriculas,fk_id_estudiante_inexistente,490
+matriculas,fk_id_asignatura_inexistente,58
+matriculas,fk_id_estudiante_inexistente; fk_periodo_inexistente,10
+matriculas,fk_id_asignatura_inexistente; fk_periodo_inexistente,1
+periodos,duplicado_pk_id_periodo,3
+programas,duplicado_pk_id_programa,8

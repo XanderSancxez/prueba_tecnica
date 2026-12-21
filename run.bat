@@ -78,10 +78,10 @@ if not exist ".venv" (
 
 echo [3/5] Activando entorno virtual e instalando dependencias...
 call ".venv\Scripts\activate.bat"
-python -m pip install --upgrade pip --quiet
+python -m pip install --no-cache-dir --upgrade pip --quiet
 
 if exist "requirements.txt" (
-    pip install -r requirements.txt --quiet
+    pip install --no-cache-dir -r requirements.txt --quiet
     if %errorlevel% neq 0 (
         echo [ERROR] Fallo la instalacion de dependencias en requirements.txt.
         pause

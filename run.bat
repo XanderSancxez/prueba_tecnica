@@ -7,13 +7,13 @@ echo   PIPELINE ETL Y ANALITICA ACADEMICA (MEDALLION)
 echo ========================================================
 echo.
 
-:: Asegurar que el script se ejecute desde la carpeta raiz del proyecto
+:: Asegurar ejecucion desde la carpeta raiz del proyecto
 cd /d "%~dp0"
 
 :: 1. Verificar Python
 where python >nul 2>nul
 if %errorlevel% neq 0 (
-    echo [ERROR] Python no esta instalado o no esta agregado al PATH.
+    echo [ERROR] Python no esta instalado o no esta en el PATH.
     echo Instala Python 3.12+ marcando "Add Python to PATH" y vuelve a intentar.
     pause
     exit /b 1
@@ -29,7 +29,7 @@ if %errorlevel% neq 0 (
         echo [1/5] Levantando API REST mock en Docker...
         docker compose up -d
         if %errorlevel% neq 0 (
-            echo [AVISO] No se pudo ejecutar 'docker compose up -d'. Verifica que Docker Desktop este abierto.
+            echo [ERROR] No se pudo ejecutar 'docker compose up -d'. Verifica que Docker Desktop este abierto.
             pause
             exit /b 1
         )
@@ -39,25 +39,33 @@ if %errorlevel% neq 0 (
     )
 )
 
-:: 3. Configurar archivo .env y PII_SALT (256-bit hex) si no existe
+:: 3. Configurar .env y asegurar PII_SALT (funciona aunque .env ya exista sin PII_SALT)
+echo [2/5] Verificando archivo .env y PII_SALT...
 if not exist ".env" (
     if exist ".env.example" (
-        echo [2/5] Creando archivo .env desde .env.example...
         copy ".env.example" ".env" >nul
-        for /f "delims=" %%i in ('python -c "import secrets; print(secrets.token_hex(32))"') do set "SALT=%%i"
-        echo.>> ".env"
-        echo PII_SALT=!SALT!>> ".env"
-        echo       PII_SALT de 256 bits (hexadecimal) generado automaticamente.
+        echo       Archivo .env creado desde .env.example.
     ) else (
         echo [ERROR] No se encontro .env ni .env.example en la raiz del proyecto.
         pause
         exit /b 1
     )
-) else (
-    echo [2/5] Archivo .env ya existe. Omitiendo creacion.
 )
 
-:: 4. Crear entorno virtual e instalar dependencias
+python -c "import secrets, pathlib; p = pathlib.Path('.env'); txt = p.read_text(encoding='utf-8'); lines = [l.strip() for l in txt.splitlines() if l.strip() and not l.strip().startswith('#')]; has_salt = any(l.startswith('PII_SALT=') and len(l.split('=',1)[1].strip()) > 0 for l in lines); (None if has_salt else p.write_text(txt.rstrip() + '\nPII_SALT=' + secrets.token_hex(32) + '\n', encoding='utf-8')); print('      PII_SALT verificado.' if has_salt else '      PII_SALT de 256 bits generado y agregado a .env.')"
+if %errorlevel% neq 0 (
+    echo [ERROR] No se pudo verificar o generar PII_SALT en .env.
+    pause
+    exit /b 1
+)
+
+:: 4. Crear estructura de carpetas data_lake (si no existen)
+if not exist "data_lake\bronze" mkdir "data_lake\bronze"
+if not exist "data_lake\silver" mkdir "data_lake\silver"
+if not exist "data_lake\silver_quarantine" mkdir "data_lake\silver_quarantine"
+if not exist "data_lake\gold\powerbi_export" mkdir "data_lake\gold\powerbi_export"
+
+:: 5. Crear entorno virtual e instalar dependencias
 if not exist ".venv" (
     echo [3/5] Creando entorno virtual .venv...
     python -m venv .venv
@@ -85,7 +93,7 @@ if exist "requirements.txt" (
     exit /b 1
 )
 
-:: 5. Ejecutar pipeline Medallion (Bronce -> Plata -> Oro)
+:: 6. Ejecutar pipeline Medallion (Bronce -> Plata -> Oro)
 echo.
 echo [4/5] Ejecutando pipeline ETL...
 

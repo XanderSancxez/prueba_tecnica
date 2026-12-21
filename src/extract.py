@@ -1,3 +1,4 @@
+
 import hashlib
 import json
 import logging
@@ -10,6 +11,8 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 import requests
+from dotenv import load_dotenv
+load_dotenv()
 
 # Configuración por env
 API_BASE_URL = os.getenv("API_BASE_URL", "http://localhost:8000").rstrip("/")

@@ -7,6 +7,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
+from dotenv import load_dotenv
+load_dotenv()
 
 SILVER_DIR = Path(os.getenv("SILVER_DIR", "data_lake/silver"))
 QUARANTINE_DIR = Path(os.getenv("QUARANTINE_DIR", "data_lake/silver_quarantine"))
